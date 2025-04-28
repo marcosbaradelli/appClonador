@@ -13,6 +13,7 @@ const videoUploadCtrl = require("./controllers/videoUpload");
 const videoProcessCtrl = require("./controllers/videoProcess");
 const videoListCtrl = require("./controllers/videoList");
 const layoutCtrl = require("./controllers/layoutController");
+const videoDownloadCtrl = require("./controllers/videoDownloadController");
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.post("/process", express.json(), videoProcessCtrl.process);
 app.post("/layout", layoutUpload.single("layout"), layoutCtrl.processLayout);
 
 app.get("/list-videos", express.json(), videoListCtrl.listVideos);
+app.get("/download-videos", videoDownloadCtrl.videoDownloadController);
 
 // quando um cliente conecta, opcionalmente logue
 io.on("connection", (socket) => {
