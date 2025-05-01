@@ -44,7 +44,6 @@ async function processAll(
       continue;
     }
 
-    // reduz 10px (5px em cada lado)
     const cropW = coords.width - 10;
     const cropH = coords.height - 15;
     const cropX = coords.x + 5;
@@ -58,73 +57,85 @@ async function processAll(
     const tempVid = path.join(tempDir, fname);
     const outVid = path.join(outputDir, fname);
 
-    // Step 1: crop + scale + border, keep audio
-    await new Promise((res, rej) => {
-      ffmpeg(inVid)
-        .videoFilters([
-          `crop=${cropW}:${cropH}:${cropX}:${cropY}`,
-          `scale=${lw}:${lh}`,
-          `drawbox=0:0:${lw}:${lh}:black:5`,
-        ])
-        .outputOptions([
-          "-c:v libx264",
-          "-crf 23",
-          "-preset medium",
-          "-c:a copy",
-        ])
-        .on("start", (cmd) => console.log("  ", cmd))
-        .on("error", (_, __, stderr) => rej(new Error(stderr.trim())))
-        .on("end", () => {
-          console.log("  ✔ temp gerado com áudio e borda");
-          res();
-        })
-        .save(tempVid);
-    });
+    try {
+      // Step 1: crop + scale + border, keep audio
+      await new Promise((res, rej) => {
+        ffmpeg(inVid)
+          .videoFilters([
+            `crop=${cropW}:${cropH}:${cropX}:${cropY}`,
+            `scale=${lw}:${lh}`,
+            `drawbox=0:0:${lw}:${lh}:black:5`,
+          ])
+          .outputOptions([
+            "-c:v libx264",
+            "-crf 23",
+            "-preset medium",
+            "-c:a copy",
+          ])
+          .on("start", (cmd) => console.log("  ", cmd))
+          .on("error", (_, __, stderr) => rej(new Error(stderr.trim())))
+          .on("end", () => {
+            console.log("  ✔ temp gerado com áudio e borda");
+            res();
+          })
+          .save(tempVid);
+      });
 
-    // Step 2: overlay tempVid on layout, keep temp audio
-    console.log(`→ overlay em layout.mp4 na posição (${lx},${ly})`);
-    await new Promise((res, rej) => {
-      ffmpeg()
-        .input(layoutPath)
-        .input(tempVid)
-        .complexFilter([
-          {
-            filter: "overlay",
-            options: { x: lx, y: ly },
-            inputs: ["0:v", "1:v"],
-            outputs: ["vout"],
-          },
-        ])
-        .outputOptions([
-          "-map",
-          "[vout]", // mapa só o vídeo resultado
-          "-map",
-          "1:a?", // mapa o áudio do tempVid
-          "-c:v",
-          "libx264",
-          "-c:a",
-          "copy",
-          "-crf",
-          "23",
-          "-preset",
-          "medium",
-          "-y",
-        ])
-        .on("start", (cmd) => console.log("  ", cmd))
-        .on("error", (_, __, stderr) => rej(new Error(stderr.trim())))
-        .on("end", () => {
-          console.log(`✔ ${fname} finalizado com áudio e borda\n`);
-          res();
-        })
-        .on("end", () => {
-          io.to(socketId).emit("videoProcessed", {
-            filename: fname,
-            message: "Vídeo processado",
-          });
-          res();
-        })
-        .save(outVid);
-    });
+      // Step 2: overlay tempVid on layout, keep temp audio
+      console.log(`→ overlay em layout.mp4 na posição (${lx},${ly})`);
+      await new Promise((res, rej) => {
+        ffmpeg()
+          .input(layoutPath)
+          .input(tempVid)
+          .complexFilter([
+            {
+              filter: "overlay",
+              options: { x: lx, y: ly },
+              inputs: ["0:v", "1:v"],
+              outputs: ["vout"],
+            },
+          ])
+          .outputOptions([
+            "-map",
+            "[vout]",
+            "-map",
+            "1:a?",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "copy",
+            "-crf",
+            "23",
+            "-preset",
+            "medium",
+            "-y",
+          ])
+          .on("start", (cmd) => console.log("  ", cmd))
+          .on("error", (_, __, stderr) => rej(new Error(stderr.trim())))
+          .on("end", () => {
+            console.log(`  ✔ ${fname} finalizado com áudio e borda`);
+
+            if (io && socketId) {
+              io.to(socketId).emit("videoProcessed", {
+                filename: fname,
+                message: "Vídeo processado",
+              });
+            }
+            res();
+          })
+          .save(outVid);
+      });
+    } catch (err) {
+      console.error(`❌ Erro processando ${fname}: ${err.message}`);
+      if (io && socketId) {
+        io.to(socketId).emit("videoError", {
+          filename: fname,
+          error: err.message,
+        });
+      }
+
+      continue;
+    }
   }
 
   console.log(
