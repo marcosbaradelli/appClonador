@@ -50,4 +50,6 @@ io.on("connection", (socket) => {
   );
 });
 
-server.listen(3000, () => console.log("Server rodando na porta 3000"));
+server.listen(process.env.PORT, () =>
+  console.log(`Server rodando na porta ${process.env.PORT}`)
+);
