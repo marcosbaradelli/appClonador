@@ -123,6 +123,18 @@ async function processAll(
           });
         } catch (err) {
           console.error(`❌ Erro processando ${fname}: ${err.message}`);
+
+          if (fs.existsSync(outVid)) {
+            try {
+              fs.unlinkSync(outVid);
+              console.log(`Arquivo ${outVid} removido após o erro.`);
+            } catch (unlinkErr) {
+              console.error(
+                `Falha ao remover arquivo ${outVid}: ${unlinkErr.message}`
+              );
+            }
+          }
+
           if (io && socketId) {
             io.to(socketId).emit("videoError", {
               filename: fname,
