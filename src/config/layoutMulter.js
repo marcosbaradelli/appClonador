@@ -3,12 +3,14 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-const uploadDir = path.resolve(__dirname, "../scripts");
+const baseDir = path.resolve(__dirname, "../users-files");
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    fs.mkdirSync(uploadDir, { recursive: true });
-    cb(null, uploadDir);
+    const userDir = path.resolve(baseDir, req.user.id.toString());
+
+    fs.mkdirSync(userDir, { recursive: true });
+    cb(null, userDir);
   },
   filename: (req, file, cb) => {
     cb(null, "layout.mp4");

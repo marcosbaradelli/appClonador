@@ -2,8 +2,13 @@ const fs = require("fs");
 const path = require("path");
 
 exports.listVideos = (req, res) => {
-  // ajusta conforme seu layout de pastas:
-  const videosDir = path.join(__dirname, "..", "scripts", "videos");
+  const videosDir = path.join(
+    __dirname,
+    "..",
+    "users-files",
+    req.user.id.toString(),
+    "videos"
+  );
 
   fs.readdir(videosDir, (err, files) => {
     if (err) {

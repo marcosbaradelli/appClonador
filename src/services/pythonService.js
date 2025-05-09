@@ -1,14 +1,18 @@
 const { spawn } = require("child_process");
 const path = require("path");
 
-exports.runDetection = () => {
+exports.runDetection = (userId) => {
+  const baseDir = path.resolve(__dirname, "..", "users-files", userId);
+  const inputDir = path.join(baseDir, "videos");
+  const outputFile = path.join(baseDir, "resultado_deteccao.json");
+
   return new Promise((resolve, reject) => {
     const py = spawn(process.env.PYTHON_PATH || "python", [
       path.resolve(__dirname, "../scripts/detectar_video_central.py"),
       "--input",
-      process.env.VIDEO_DIR || "videos",
+      inputDir,
       "--output",
-      process.env.OUTPUT_JSON || "resultado_deteccao.json",
+      outputFile,
     ]);
     py.stdout.on("data", (d) => console.log("[PY]", d.toString()));
     py.stderr.on("data", (d) => console.error("[PY ERR]", d.toString()));

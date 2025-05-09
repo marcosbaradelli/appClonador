@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import cv2
 import numpy as np
 import json
@@ -37,10 +38,12 @@ def detect_green_background(video_path):
     return {"x": int(x), "y": int(y), "width": int(w), "height": int(h)}
 
 if __name__ == "__main__":
-    # Caminhos relativos
-    base = os.path.dirname(os.path.abspath(__file__))
-    video_file = os.path.join(base, "layout.mp4")
-    output_file = os.path.join(base, "layout_coords.json")
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--base', type=str, default=os.path.dirname(os.path.abspath(__file__)), help='Base directory for the video file')
+    args = parser.parse_args()
+
+    video_file = os.path.join(args.base, "layout.mp4")
+    output_file = os.path.join(args.base, "layout_coords.json")
 
     try:
         coords = detect_green_background(video_file)

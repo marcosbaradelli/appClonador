@@ -19,7 +19,13 @@ function clearDirectory(dirPath) {
 }
 
 function videoDownloadController(req, res) {
-  const folderPath = path.resolve(__dirname, "..", "scripts", "output");
+  const folderPath = path.resolve(
+    __dirname,
+    "..",
+    "users-files",
+    req.user.id.toString(),
+    "output"
+  );
 
   res.setHeader("Content-Type", "application/zip");
   res.setHeader("Content-Disposition", "attachment; filename=videos.zip");
@@ -43,9 +49,33 @@ function videoDownloadController(req, res) {
 
   res.on("finish", () => {
     try {
-      clearDirectory(path.resolve(__dirname, "..", "scripts", "output"));
-      clearDirectory(path.resolve(__dirname, "..", "scripts", "videos"));
-      clearDirectory(path.resolve(__dirname, "..", "scripts", "temp"));
+      clearDirectory(
+        path.resolve(
+          __dirname,
+          "..",
+          "users-files",
+          req.user.id.toString(),
+          "output"
+        )
+      );
+      clearDirectory(
+        path.resolve(
+          __dirname,
+          "..",
+          "users-files",
+          req.user.id.toString(),
+          "videos"
+        )
+      );
+      clearDirectory(
+        path.resolve(
+          __dirname,
+          "..",
+          "users-files",
+          req.user.id.toString(),
+          "temp"
+        )
+      );
       console.log("Pastas scripts/videos, output e temp limpas.");
     } catch (cleanErr) {
       console.error("Erro ao limpar pastas:", cleanErr);

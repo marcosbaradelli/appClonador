@@ -3,13 +3,12 @@ const path = require("path");
 const fs = require("fs");
 const processAll = require("../scripts/processVideos"); // export { process: processAll }
 
-exports.process = async (io, socketId) => {
-  const scriptsDir = path.resolve(__dirname, "..", "scripts");
-  const videosDir = path.join(scriptsDir, "videos");
-  const jsonPath = path.join(scriptsDir, "resultado_deteccao.json");
-  const layoutCoordsPath = path.join(scriptsDir, "layout_coords.json");
-  const layoutPath = path.join(scriptsDir, "layout.mp4");
-  const outputDir = path.join(scriptsDir, "output");
+exports.process = async (io, socketId, baseDir) => {
+  const videosDir = path.join(baseDir, "videos");
+  const jsonPath = path.join(baseDir, "resultado_deteccao.json");
+  const layoutCoordsPath = path.join(baseDir, "layout_coords.json");
+  const layoutPath = path.join(baseDir, "layout.mp4");
+  const outputDir = path.join(baseDir, "output");
 
   console.log("jsService vai rodar processAll com:", {
     videosDir,

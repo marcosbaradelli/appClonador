@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import os
 import json
+import argparse
 
 def detectar_regiao_video_central(video_path, sample_frames=30, threshold=30):
     cap = cv2.VideoCapture(video_path)
@@ -61,15 +62,14 @@ def processar_pasta_videos(pasta):
     return resultados
 
 if __name__ == "__main__":
-    # Define diretórios relativos ao arquivo atual
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    videos_dir = os.path.join(script_dir, "videos")
-    output_file = os.path.join(script_dir, "resultado_deteccao.json")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True, help="Diretório dos vídeos")
+    parser.add_argument("--output", required=True, help="Caminho do JSON de saída")
+    args = parser.parse_args()
 
-    # Processa vídeos e salva JSON em scripts/
-    resultado = processar_pasta_videos(videos_dir)
+    resultado = processar_pasta_videos(args.input)
 
-    with open(output_file, "w", encoding="utf-8") as f:
+    with open(args.output, "w", encoding="utf-8") as f:
         json.dump(resultado, f, indent=4, ensure_ascii=False)
 
-    print(f"\nDetecção concluída. Resultados salvos em: {output_file}")
+    print(f"\nDetecção concluída. Resultados salvos em: {args.output}")
