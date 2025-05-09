@@ -13,6 +13,7 @@ dist
 dist-ssr
 *.local
 *.mp4
+*.sqlite
 
 # Editor directories and files
 .vscode/*
