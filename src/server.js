@@ -1,4 +1,3 @@
-// src/app.js (ou server.js)
 require("dotenv").config();
 require("./database/db");
 const path = require("path");
@@ -43,10 +42,8 @@ const io = new Server(server, {
   },
 });
 
-// expõe o io para dentro dos controllers
 app.set("io", io);
 
-// suas rotas normais
 app.post("/auth", express.json(), authCtrl.login);
 
 app.post(
@@ -89,7 +86,6 @@ app.get(
   videoDownloadCtrl.videoDownloadController
 );
 
-// quando um cliente conecta, opcionalmente logue
 io.on("connection", (socket) => {
   console.log(`Socket conectado: ${socket.id}`);
   socket.on("disconnect", () =>
